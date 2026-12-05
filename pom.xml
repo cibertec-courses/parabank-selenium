@@ -17,6 +17,7 @@
         <cucumber.version>8.0.4</cucumber.version>
         <junit.version>6.1.3</junit.version>
         <slf4j.version>2.0.17</slf4j.version>
+        <jackson.version>2.20.1</jackson.version>
 
         <compiler.plugin.version>3.14.0</compiler.plugin.version>
         <surefire.plugin.version>3.5.4</surefire.plugin.version>
@@ -89,6 +90,20 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- ===== Jackson: lo necesita el plugin de Cucumber de IntelliJ (igual que Automation Booking) ===== -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jdk8</artifactId>
+            <version>${jackson.version}</version>
+            <scope>test</scope>
+        </dependency>
+
         <!-- ===== Logs (evita el warning "No SLF4J providers") ===== -->
         <dependency>
             <groupId>org.slf4j</groupId>
@@ -106,13 +121,26 @@
                 <version>${compiler.plugin.version}</version>
             </plugin>
 
-            <!-- Surefire no corre nada aquí: las pruebas BDD las ejecuta Failsafe -->
+            <!-- Surefire: lo usa IntelliJ (Cucumber+) al ejecutar un .feature con el ícono verde.
+                 Excluye la suite para que "mvn verify" no la ejecute dos veces (la corre Failsafe). -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${surefire.plugin.version}</version>
                 <configuration>
-                    <skip>true</skip>
+                    <skip>false</skip>
+                    <excludes>
+                        <exclude>**/CucumberTestSuite.java</exclude>
+                    </excludes>
+                    <systemPropertyVariables>
+                        <cucumber.plugin>net.serenitybdd.cucumber.core.plugin.SerenityReporterParallel,${cucumber.plugin}</cucumber.plugin>
+                        <cucumber.glue>pe.edu.cibertec.parabank.stepdefinitions</cucumber.glue>
+                        <!--suppress UnresolvedMavenProperty -->
+                        <cucumber.features>${cucumber.features}</cucumber.features>
+                        <cucumber.execution.parallel.enabled>false</cucumber.execution.parallel.enabled>
+                        <cucumber.publish.quiet>true</cucumber.publish.quiet>
+                    </systemPropertyVariables>
+                    <promoteUserPropertiesToSystemProperties>false</promoteUserPropertiesToSystemProperties>
                 </configuration>
             </plugin>
 
